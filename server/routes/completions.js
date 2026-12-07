@@ -1,8 +1,8 @@
 const express = require('express')
 const pool = require('../util/database')
 const { getCoursesWithPrereqs, replaceCompletions } = require('../util/courseData')
+const authenticateToken = require('../util/authenticateToken')
 
-const USER_ID = 1 // M3: replaced by the logged-in user's id
 const router = express.Router()
 
 const isValidCompletionSet = (courses, completed) => {
@@ -12,11 +12,12 @@ const isValidCompletionSet = (courses, completed) => {
   })
 }
 
-router.get('/completions', async (req, res) => {
+router.get('/completions', authenticateToken, async (req, res) => {
+  const userId = req.user.id
   try {
     const [rows] = await pool.query(
       'SELECT course_id FROM completions WHERE user_id = ? ORDER BY course_id',
-      [USER_ID]
+      [userId]
     )
     res.json(rows.map(row => row.course_id))
   } catch (err) {
@@ -24,7 +25,8 @@ router.get('/completions', async (req, res) => {
   }
 })
 
-router.put('/completions', async (req, res) => {
+router.put('/completions', authenticateToken, async (req, res) => {
+  const userId = req.user.id
   const completed = req.body
 
   if (!Array.isArray(completed) || !completed.every(id => Number.isInteger(id))) {
@@ -40,7 +42,7 @@ router.put('/completions', async (req, res) => {
     }
 
     const unique = [...new Set(completed)].sort((a, b) => a - b)
-    await replaceCompletions(pool, USER_ID, unique)
+    await replaceCompletions(pool, userId, unique)
     res.json(unique)
   } catch (err) {
     res.status(500).json({ error: err.message })

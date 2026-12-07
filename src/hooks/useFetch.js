@@ -8,7 +8,15 @@ const useFetch = (url) => {
   useEffect(() => {
     const abortCont = new AbortController()
 
-    fetch(url, { signal: abortCont.signal })
+    const token = localStorage.getItem('accessToken')
+
+    fetch(url, {
+      signal: abortCont.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    })
       .then((res) => {
         if (!res.ok) {
           throw Error(`Could not fetch the data (status ${res.status})`)

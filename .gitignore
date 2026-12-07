@@ -5,3 +5,5 @@ dist
 .DS_Store
 *.log
 server/.env
+auth-server/node_modules
+auth-server/.env

@@ -1,6 +1,6 @@
 {
   "name": "course-scheduler-server",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Express + MySQL API for the Aurora CS Course Scheduler",
   "main": "server.js",
@@ -12,6 +12,7 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.6"
   },
   "devDependencies": {

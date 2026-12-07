@@ -11,7 +11,7 @@ const isAvailable = (course, completed) => {
 
 const HomePage = () => {
   const { data: courses, isPending, error } = useFetch(`${BASE_URL}/api/courses`)
-  const { data: savedCompletions } = useFetch(`${BASE_URL}/api/completions`)
+  const { data: savedCompletions, error: completionsError } = useFetch(`${BASE_URL}/api/completions`)
 
   const [completed, setCompleted] = useState([])
 
@@ -49,7 +49,10 @@ const HomePage = () => {
   const handleSave = () => {
     fetch(`${BASE_URL}/api/completions`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+      },
       body: JSON.stringify(completed),
     })
       .then((res) =>
@@ -103,7 +106,14 @@ const HomePage = () => {
 
       {error && (
         <div className="alert alert-danger" role="alert">
-          <strong>Error:</strong> {error}. Make sure the Express server is running on port 3000.
+          <strong>Error:</strong> {error}. Make sure the Express server is running on port 3002.
+        </div>
+      )}
+
+      {completionsError && (
+        <div className="alert alert-warning" role="alert">
+          <strong>Could not load your completions:</strong> {completionsError}. Your login may have
+          expired. Log out and log in again.
         </div>
       )}
 
